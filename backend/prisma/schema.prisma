@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RecurrenceType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  todos Todo[]
+}
+
+model Todo {
+  id          String    @id @default(uuid())
+  name        String
+  description String?   @db.Text
+  dueDate     DateTime?
+  status      Status    @default(NOT_STARTED)
+  priority    Priority  @default(MEDIUM)
+
+  // Ownership
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Recurrence
+  recurrenceType     RecurrenceType?
+  recurrenceInterval Int?             // e.g. every N days/weeks/months for CUSTOM
+  recurrenceParentId String?          // links back to the original recurring todo
+
+  // Soft delete
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Dependencies: this todo depends on other todos
+  dependsOn    TodoDependency[] @relation("DependentTodo")
+  dependedOnBy TodoDependency[] @relation("DependencyTodo")
+
+  @@index([status])
+  @@index([priority])
+  @@index([dueDate])
+  @@index([deletedAt])
+  @@index([userId])
+}
+
+model TodoDependency {
+  id String @id @default(uuid())
+
+  dependentTodoId String
+  dependentTodo   Todo   @relation("DependentTodo", fields: [dependentTodoId], references: [id], onDelete: Cascade)
+
+  dependencyTodoId String
+  dependencyTodo   Todo   @relation("DependencyTodo", fields: [dependencyTodoId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([dependentTodoId, dependencyTodoId])
+  @@index([dependencyTodoId])
+}
