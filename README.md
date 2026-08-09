@@ -111,6 +111,7 @@ This creates a test user (`loadtest@example.com` / `loadtest123`) with 10,000 to
 
 ## Project Structure
 
+```
 sleekflow-todo-app/
 ├── docker-compose.yml
 ├── docs/
@@ -134,6 +135,7 @@ sleekflow-todo-app/
 ├── stores/ # Pinia state management
 ├── api/ # axios client
 └── types/ # shared TypeScript types
+```
 
 ## Decision Log
 
