@@ -326,3 +326,88 @@ describe('DELETE /api/todos/:id', () => {
     expect(res.body.dependents).toHaveLength(1);
   });
 });
+
+describe('PATCH /api/todos/:id - circular dependency prevention', () => {
+  it('should reject a todo depending on itself', async () => {
+    const a = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task A' });
+
+    const res = await request(app)
+      .patch(`/api/todos/${a.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ dependsOnIds: [a.body.id] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/cannot depend on itself/i);
+  });
+
+  it('should reject a direct circular dependency (A depends on B, then B depends on A)', async () => {
+    const a = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task A' });
+
+    const b = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task B', dependsOnIds: [a.body.id] });
+
+    // Now try to make A depend on B, which would create A -> B -> A
+    const res = await request(app)
+      .patch(`/api/todos/${a.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ dependsOnIds: [b.body.id] });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/circular/i);
+  });
+
+  it('should reject an indirect circular dependency (A -> B -> C -> A)', async () => {
+    const a = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task A' });
+
+    const b = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task B', dependsOnIds: [a.body.id] });
+
+    const c = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task C', dependsOnIds: [b.body.id] });
+
+    // Now try to make A depend on C, which would create A -> C -> B -> A
+    const res = await request(app)
+      .patch(`/api/todos/${a.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ dependsOnIds: [c.body.id] });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/circular/i);
+  });
+
+  it('should allow a valid non-circular dependency chain', async () => {
+    const a = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task A' });
+
+    const b = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task B', dependsOnIds: [a.body.id] });
+
+    // C depends on B, which is a valid chain: A <- B <- C, no cycle
+    const res = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Task C', dependsOnIds: [b.body.id] });
+
+    expect(res.status).toBe(201);
+    expect(res.body.dependsOn).toHaveLength(1);
+  });
+});

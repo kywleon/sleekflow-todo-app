@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.middleware';
+import { asyncHandler } from '../utils/asyncHandler';
 import { createTodo, listTodos, getTodo, updateTodo, deleteTodo } from '../controllers/todo.controller';
 
 const router = Router();
@@ -41,7 +42,7 @@ router.use(authenticate);
  *       401:
  *         description: Unauthorized
  */
-router.post('/', createTodo);
+router.post('/', asyncHandler(createTodo));
 
 /**
  * @openapi
@@ -81,7 +82,7 @@ router.post('/', createTodo);
  *       200:
  *         description: List of todos with pagination metadata
  */
-router.get('/', listTodos);
+router.get('/', asyncHandler(listTodos));
 
 /**
  * @openapi
@@ -100,7 +101,7 @@ router.get('/', listTodos);
  *       404:
  *         description: Todo not found
  */
-router.get('/:id', getTodo);
+router.get('/:id', asyncHandler(getTodo));
 
 /**
  * @openapi
@@ -135,7 +136,7 @@ router.get('/:id', getTodo);
  *       409:
  *         description: Cannot move to IN_PROGRESS due to unfinished dependencies
  */
-router.patch('/:id', updateTodo);
+router.patch('/:id', asyncHandler(updateTodo));
 
 /**
  * @openapi
@@ -156,6 +157,6 @@ router.patch('/:id', updateTodo);
  *       409:
  *         description: Cannot delete because other todos depend on this one
  */
-router.delete('/:id', deleteTodo);
+router.delete('/:id', asyncHandler(deleteTodo));
 
 export default router;

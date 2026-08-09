@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { asyncHandler } from '../utils/asyncHandler';
 import { register, login } from '../controllers/auth.controller';
 
 const router = Router();
@@ -29,7 +30,7 @@ const router = Router();
  *       409:
  *         description: Email already registered
  */
-router.post('/register', register);
+router.post('/register', asyncHandler(register));
 
 /**
  * @openapi
@@ -54,6 +55,6 @@ router.post('/register', register);
  *       401:
  *         description: Invalid email or password
  */
-router.post('/login', login);
+router.post('/login', asyncHandler(login));
 
 export default router;

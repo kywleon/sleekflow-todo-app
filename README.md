@@ -4,15 +4,15 @@ A full-stack TODO list application with recurring tasks, task dependencies, filt
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Node.js, Express, TypeScript |
-| ORM | Prisma |
-| Database | MySQL 8.0 (via Docker) |
-| Frontend | Vue 3, Vite, TypeScript, Pinia |
-| Auth | JWT (bcrypt for password hashing) |
-| Testing | Jest, Supertest |
-| API Docs | Swagger (OpenAPI 3.0) |
+| Layer    | Technology                        |
+| -------- | --------------------------------- |
+| Backend  | Node.js, Express, TypeScript      |
+| ORM      | Prisma                            |
+| Database | MySQL 8.0 (via Docker)            |
+| Frontend | Vue 3, Vite, TypeScript, Pinia    |
+| Auth     | JWT (bcrypt for password hashing) |
+| Testing  | Jest, Supertest                   |
+| API Docs | Swagger (OpenAPI 3.0)             |
 
 ## Features
 
@@ -88,6 +88,7 @@ npm test
 ```
 
 Runs 22 automated tests (Jest + Supertest) covering:
+
 - Auth (registration, login, validation)
 - Todo CRUD
 - Dependency blocking (cannot start a task with unfinished dependencies)
@@ -109,8 +110,11 @@ npm run seed
 This creates a test user (`loadtest@example.com` / `loadtest123`) with 10,000 todos. Measured response times on this dataset were consistently under 50ms for filtered, sorted, and paginated queries.
 
 ## Project Structure
+
 sleekflow-todo-app/
 ├── docker-compose.yml
+├── docs/
+│ └── postman_collection.json
 ├── backend/
 │ ├── src/
 │ │ ├── controllers/ # business logic

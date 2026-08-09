@@ -5,6 +5,8 @@ import { swaggerSpec } from './config/swagger';
 import authRoutes from './routes/auth.routes';
 import todoRoutes from './routes/todo.routes';
 import { prisma } from './lib/prisma';
+import { errorHandler } from './middleware/errorHandler';
+
 
 const app = express();
 
@@ -29,5 +31,13 @@ app.get('/api-docs.json', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/todos', todoRoutes);
+
+// 404 handler for unmatched routes
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// Global error handler — must be last
+app.use(errorHandler);
 
 export default app;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Todo } from '../types/todo';
 import { formatEnumLabel } from '../utils/format';
 
@@ -9,7 +10,7 @@ const emit = defineEmits<{
   statusChange: [todo: Todo, status: string];
 }>();
 
-const isBlocked = props.todo.dependsOn.some((d) => d.dependencyTodo.status !== 'COMPLETED');
+const isBlocked = computed(() => props.todo.dependsOn.some((d) => d.dependencyTodo.status !== 'COMPLETED'));
 
 const statusOptions = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
 

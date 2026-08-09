@@ -105,14 +105,20 @@ const dependencyOptions = props.availableTodos.filter((t) => t.id !== props.todo
         <input v-model.number="form.recurrenceInterval" type="number" min="1" />
       </label>
 
-      <label>
-        Depends on
-        <select v-model="form.dependsOnIds" multiple size="4">
-          <option v-for="t in dependencyOptions" :key="t.id" :value="t.id">
+      <div class="form-group">
+        <label>Depends on</label>
+        <div class="checkbox-list">
+          <label v-for="t in dependencyOptions" :key="t.id" class="checkbox-item">
+            <input
+              type="checkbox"
+              :value="t.id"
+              v-model="form.dependsOnIds"
+            />
             {{ t.name }} ({{ formatEnumLabel(t.status) }})
-          </option>
-        </select>
-      </label>
+          </label>
+          <p v-if="dependencyOptions.length === 0" class="empty-hint">No other todos available</p>
+        </div>
+      </div>
 
       <div class="modal-actions">
         <button type="button" @click="emit('close')">Cancel</button>
@@ -123,6 +129,42 @@ const dependencyOptions = props.availableTodos.filter((t) => t.id !== props.todo
 </template>
 
 <style scoped>
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+.checkbox-list {
+  max-height: 140px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.checkbox-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #333;
+  cursor: pointer;
+}
+.checkbox-item input {
+  width: auto;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.empty-hint {
+  color: #999;
+  font-size: 0.8rem;
+  margin: 0;
+}
 .overlay {
   position: fixed;
   inset: 0;

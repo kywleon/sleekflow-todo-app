@@ -24,6 +24,31 @@ function calculateNextDueDate(currentDueDate: Date, recurrenceType: string, inte
   return next;
 }
 
+async function wouldCreateCycle(todoId: string, newDependencyIds: string[], userId: string): Promise<boolean> {
+  const visited = new Set<string>();
+  const queue = [...newDependencyIds];
+
+  while (queue.length > 0) {
+    const currentId = queue.shift()!;
+    if (currentId === todoId) {
+      return true;
+    }
+    if (visited.has(currentId)) continue;
+    visited.add(currentId);
+
+    const currentTodo = await prisma.todo.findFirst({
+      where: { id: currentId, userId, deletedAt: null },
+      include: { dependsOn: true },
+    });
+
+    if (currentTodo) {
+      queue.push(...currentTodo.dependsOn.map((d) => d.dependencyTodoId));
+    }
+  }
+
+  return false;
+}
+
 export async function createTodo(req: AuthRequest, res: Response) {
   const parsed = createTodoSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -148,6 +173,16 @@ export async function updateTodo(req: AuthRequest, res: Response) {
   }
 
   const { dependsOnIds, dueDate, status, ...rest } = parsed.data;
+
+  if (dependsOnIds !== undefined && dependsOnIds.length > 0) {
+    if (dependsOnIds.includes(id)) {
+      return res.status(400).json({ error: 'A todo cannot depend on itself' });
+    }
+    const wouldCycle = await wouldCreateCycle(id, dependsOnIds, userId);
+    if (wouldCycle) {
+      return res.status(409).json({ error: 'This dependency would create a circular dependency' });
+    }
+  }
 
   if (status === 'IN_PROGRESS') {
     const unfinishedDeps = existing.dependsOn.filter((dep) => dep.dependencyTodo.status !== 'COMPLETED');
