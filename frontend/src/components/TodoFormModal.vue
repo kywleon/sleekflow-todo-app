@@ -51,6 +51,8 @@ function handleSubmit() {
   const payload: CreateTodoPayload = {
     ...form,
     dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : undefined,
+    recurrenceType: form.recurrenceType || null,
+    recurrenceInterval: form.recurrenceType ? form.recurrenceInterval : null,
   };
   emit('save', payload);
 }
@@ -92,7 +94,7 @@ const dependencyOptions = props.availableTodos.filter((t) => t.id !== props.todo
       <label>
         Recurrence
         <select v-model="form.recurrenceType">
-          <option :value="undefined">None</option>
+          <option value="">None</option>
           <option value="DAILY">Daily</option>
           <option value="WEEKLY">Weekly</option>
           <option value="MONTHLY">Monthly</option>

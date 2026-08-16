@@ -54,8 +54,8 @@ export interface CreateTodoPayload {
   description?: string;
   dueDate?: string;
   priority?: Priority;
-  recurrenceType?: RecurrenceType;
-  recurrenceInterval?: number;
+  recurrenceType?: RecurrenceType | null;
+  recurrenceInterval?: number | null;
   dependsOnIds?: string[];
 }
 
@@ -65,5 +65,7 @@ export interface UpdateTodoPayload {
   dueDate?: string;
   status?: Status;
   priority?: Priority;
+  recurrenceType?: RecurrenceType | null;
+  recurrenceInterval?: number | null;
   dependsOnIds?: string[];
 }

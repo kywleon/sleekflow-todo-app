@@ -5,7 +5,7 @@ export const createTodoSchema = z.object({
   description: z.string().optional(),
   dueDate: z.string().datetime().optional().or(z.literal('')),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional(),
-  recurrenceType: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).optional(),
+  recurrenceType: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).nullable().optional(),
   recurrenceInterval: z.number().int().positive().optional(),
   dependsOnIds: z.array(z.string().uuid()).optional(),
 });
@@ -16,8 +16,8 @@ export const updateTodoSchema = z.object({
   dueDate: z.string().datetime().optional().or(z.literal('')),
   status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED']).optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional(),
-  recurrenceType: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).optional(),
-  recurrenceInterval: z.number().int().positive().optional(),
+  recurrenceType: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).nullable().optional(),
+  recurrenceInterval: z.number().int().positive().nullable().optional(),
   dependsOnIds: z.array(z.string().uuid()).optional(),
 });
 
