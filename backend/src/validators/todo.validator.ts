@@ -6,7 +6,7 @@ export const createTodoSchema = z.object({
   dueDate: z.string().datetime().optional().or(z.literal('')),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional(),
   recurrenceType: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).nullable().optional(),
-  recurrenceInterval: z.number().int().positive().optional(),
+  recurrenceInterval: z.number().int().positive().nullable().optional(),
   dependsOnIds: z.array(z.string().uuid()).optional(),
 });
 

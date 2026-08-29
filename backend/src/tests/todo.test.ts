@@ -193,6 +193,27 @@ describe('PATCH /api/todos/:id - recurring tasks', () => {
 
     expect(res.body.newRecurringTodo).toBeNull();
   });
+
+  it('should handle month-end edge cases correctly (Jan 31 -> Feb 28)', async () => {
+    const created = await request(app)
+      .post('/api/todos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Month-end recurring task',
+        dueDate: '2027-01-31T00:00:00.000Z',
+        recurrenceType: 'MONTHLY',
+      });
+
+    const res = await request(app)
+      .patch(`/api/todos/${created.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'COMPLETED' });
+
+    expect(res.status).toBe(200);
+    const nextDueDate = new Date(res.body.newRecurringTodo.dueDate);
+    expect(nextDueDate.getUTCMonth()).toBe(1); // February (0-indexed)
+    expect(nextDueDate.getUTCDate()).toBe(28); // Feb 2027 has 28 days
+  });
 });
 
 describe('GET /api/todos - dependencyStatus filter', () => {

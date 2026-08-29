@@ -15,7 +15,11 @@ function calculateNextDueDate(currentDueDate: Date, recurrenceType: string, inte
       next.setDate(next.getDate() + 7);
       break;
     case 'MONTHLY':
+      const originalDay = next.getDate();
+      next.setDate(1);
       next.setMonth(next.getMonth() + 1);
+      const daysInTargetMonth = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+      next.setDate(Math.min(originalDay, daysInTargetMonth));
       break;
     case 'CUSTOM':
       next.setDate(next.getDate() + (interval || 1));
