@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
-import type { Todo, CreateTodoPayload, Priority, RecurrenceType } from '../types/todo';
+import type { Todo, CreateTodoPayload, Priority } from '../types/todo';
 import { formatEnumLabel } from '../utils/format';
 
 const props = defineProps<{

@@ -20,7 +20,7 @@ export const useTodoStore = defineStore('todos', () => {
     try {
       const params = Object.fromEntries(
         Object.entries({ ...filters, page, limit: filters.limit || 20 }).filter(
-          ([, v]) => v !== undefined && v !== ''
+          ([, v]) => v !== undefined
         )
       );
       const res = await client.get('/todos', { params });
