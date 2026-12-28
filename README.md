@@ -2,6 +2,8 @@
 
 A full-stack TODO list application with recurring tasks, task dependencies, filtering/sorting, and JWT authentication — built for the SleekFlow Software Engineer interview project.
 
+![The task list, with priorities, a blocked task and a weekly recurring task](docs/screenshot.jpg)
+
 ## Tech Stack
 
 | Layer    | Technology                        |
@@ -25,7 +27,7 @@ A full-stack TODO list application with recurring tasks, task dependencies, filt
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - Docker (for MySQL)
 
 ## Setup & Local Development
@@ -43,7 +45,9 @@ cd sleekflow-todo-app
 docker compose up -d
 ```
 
-This starts a MySQL 8.0 container on `localhost:3308`.
+This starts a MySQL 8.0 container on `localhost:3308` and creates two databases: `sleekflow_todo` for development and `sleekflow_todo_test` for the tests.
+
+> If you started this container before the test database was added, recreate it with `docker compose down -v`, then `docker compose up -d`. This deletes the data in it.
 
 ### 3. Backend setup
 
@@ -87,7 +91,7 @@ cd backend
 npm test
 ```
 
-Runs 22 automated tests (Jest + Supertest) covering:
+With the MySQL container running, this applies the migrations to the test database, then runs 27 automated tests (Jest + Supertest) covering:
 
 - Auth (registration, login, validation)
 - Todo CRUD
@@ -114,8 +118,11 @@ This creates a test user (`loadtest@example.com` / `loadtest123`) with 10,000 to
 ```
 sleekflow-todo-app/
 ├── docker-compose.yml
+├── docker/
+│ └── mysql-init.sql # creates the test database
 ├── docs/
-│ └── postman_collection.json
+│ ├── postman_collection.json
+│ └── screenshot.jpg
 ├── backend/
 │ ├── src/
 │ │ ├── controllers/ # business logic
